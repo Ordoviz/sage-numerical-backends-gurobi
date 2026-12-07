@@ -8,9 +8,8 @@ from setuptools import setup
 from setuptools import Extension
 from setuptools.command.test import test as TestCommand # for tests
 from Cython.Build import cythonize
-from Cython.Compiler.Errors import CompileError
 from codecs import open # To open the README file with proper encoding
-from sage.env import sage_include_directories
+from sage.misc.cython import get_include_dirs
 
 # For the tests
 class SageTest(TestCommand):
@@ -100,10 +99,11 @@ else:
     lib_args = dict(extra_link_args=gurobi_lib_files)
 
  # Cython modules
+include_dirs = [str(p) for p in get_include_dirs()] + gurobi_include_directories
 ext_modules = [Extension('sage_numerical_backends_gurobi.gurobi_backend',
                          sources = [os.path.join('sage_numerical_backends_gurobi',
                                      'gurobi_backend.pyx')],
-                         include_dirs=sage_include_directories() + gurobi_include_directories,
+                         include_dirs=include_dirs,
                          **lib_args)
     ]
 
